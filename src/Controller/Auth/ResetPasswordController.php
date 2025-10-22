@@ -1,5 +1,5 @@
 <?php
-namespace App\Controller;
+namespace App\Controller\Auth;
 
 use App\Entity\User;
 use App\Entity\ResetPasswordRequest;
