@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Domain\Booking\Entity;
+
+use ApiPlatform\Metadata\ApiResource;
+use App\Repository\BookingRepository;
+use Doctrine\ORM\Mapping as ORM;
+use App\Domain\User\Entity\User;
+use App\Domain\Experience\Entity\Experience;
+
+#[ORM\Entity(repositoryClass: BookingRepository::class)]
+#[ApiResource]
+class Booking
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne(inversedBy: 'bookings')]
+    private ?User $user = null;
+
+    #[ORM\ManyToOne(inversedBy: 'bookings')]
+    private ?Experience $experience = null;
+
+    #[ORM\Column]
+    private ?\DateTime $date = null;
+
+    #[ORM\Column]
+    private ?int $numPeople = null;
+
+    #[ORM\Column]
+    private ?\DateTime $createdAt = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
+
+        return $this;
+    }
+
+    public function getExperience(): ?Experience
+    {
+        return $this->experience;
+    }
+
+    public function setExperience(?Experience $experience): static
+    {
+        $this->experience = $experience;
+
+        return $this;
+    }
+
+    public function getDate(): ?\DateTime
+    {
+        return $this->date;
+    }
+
+    public function setDate(\DateTime $date): static
+    {
+        $this->date = $date;
+
+        return $this;
+    }
+
+    public function getNumPeople(): ?int
+    {
+        return $this->numPeople;
+    }
+
+    public function setNumPeople(int $numPeople): static
+    {
+        $this->numPeople = $numPeople;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTime
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(\DateTime $createdAt): static
+    {
+        $this->createdAt = $createdAt;
+
+        return $this;
+    }
+}

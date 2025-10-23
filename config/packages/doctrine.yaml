@@ -18,12 +18,30 @@ doctrine:
             Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
         auto_mapping: true
         mappings:
-            App:
+            User:
                 type: attribute
                 is_bundle: false
-                dir: '%kernel.project_dir%/src/Entity'
-                prefix: 'App\Entity'
-                alias: App
+                dir: '%kernel.project_dir%/src/Domain/User/Entity'
+                prefix: 'App\Domain\User\Entity'
+                alias: User
+            Booking:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Domain/Booking/Entity'
+                prefix: 'App\Domain\Booking\Entity'
+                alias: Booking
+            Experience:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Domain/Experience/Entity'
+                prefix: 'App\Domain\Experience\Entity'
+                alias: Experience
+            Auth:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Domain/Auth/Entity'
+                prefix: 'App\Domain\Auth\Entity'
+                alias: Auth
         controller_resolver:
             auto_mapping: false
 

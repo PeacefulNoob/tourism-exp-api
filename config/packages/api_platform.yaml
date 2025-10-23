@@ -2,7 +2,11 @@ api_platform:
     title: Hello API Platform
     version: 1.0.0
     mapping:
-        paths: ['%kernel.project_dir%/src/Entity']
+        paths:
+            - '%kernel.project_dir%/src/Domain/User/Entity'
+            - '%kernel.project_dir%/src/Domain/Booking/Entity'
+            - '%kernel.project_dir%/src/Domain/Experience/Entity'
+            - '%kernel.project_dir%/src/Domain/Auth/Entity'
     defaults:
         stateless: true
         cache_headers:
