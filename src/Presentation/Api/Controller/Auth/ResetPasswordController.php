@@ -14,7 +14,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class ResetPasswordController extends AbstractController
 {
-    #[Route('/api/reset-password-request', name: 'reset_password_request', methods: ['POST'])]
+    #[Route('/api/v1/reset-password-request', name: 'reset_password_request', methods: ['POST'])]
     public function requestReset(Request $request, EntityManagerInterface $entityManager): JsonResponse
     {
         $content = json_decode($request->getContent());
@@ -34,7 +34,7 @@ class ResetPasswordController extends AbstractController
 
         $entityManager->persist($resetRequest);
         $entityManager->flush();
-        $resetLink = 'http://localhost:8000/api/reset-password/' . $selector;
+        $resetLink = 'http://localhost:8000/api/v1/reset-password/' . $selector;
 
         return $this->json([
             'message' => 'Reset password request processed successfully',
@@ -45,7 +45,7 @@ class ResetPasswordController extends AbstractController
         ]);
     }
 
-    #[Route('/api/reset-password/{token}', name: 'reset_password', methods: ['POST'])]
+    #[Route('/api/v1/reset-password/{token}', name: 'reset_password', methods: ['POST'])]
     public function resetPassword(
         string $token,
         Request $request,

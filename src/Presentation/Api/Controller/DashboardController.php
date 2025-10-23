@@ -8,7 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Psr\Log\LoggerInterface;
 use Monolog\Level;
 
-#[Route('/api', name: 'api_')]
+#[Route('/api/v1', name: 'api_')]
 class DashboardController extends AbstractController
 {
     public function __construct(

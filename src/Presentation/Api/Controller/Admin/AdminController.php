@@ -8,7 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class AdminController extends AbstractController
 {
-    #[Route('/api/admin', name: 'check_admin', methods: ['GET'])]
+    #[Route('/api/v1/admin', name: 'check_admin', methods: ['GET'])]
     public function checkAdmin(): JsonResponse
     {
         $user = $this->getUser();

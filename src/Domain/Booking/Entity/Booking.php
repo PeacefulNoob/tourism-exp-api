@@ -3,13 +3,16 @@
 namespace App\Domain\Booking\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
-use App\Repository\BookingRepository;
+use App\Domain\Booking\Repository\BookingRepository;
 use Doctrine\ORM\Mapping as ORM;
 use App\Domain\User\Entity\User;
 use App\Domain\Experience\Entity\Experience;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: BookingRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    routePrefix: '/v1'
+)]
 class Booking
 {
     #[ORM\Id]
@@ -18,18 +21,26 @@ class Booking
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'bookings')]
+    #[Assert\NotNull(message: 'User is required')]
     private ?User $user = null;
 
     #[ORM\ManyToOne(inversedBy: 'bookings')]
+    #[Assert\NotNull(message: 'Experience is required')]
     private ?Experience $experience = null;
 
     #[ORM\Column]
+    #[Assert\NotNull(message: 'Date is required')]
+    #[Assert\Type(\DateTime::class)]
     private ?\DateTime $date = null;
 
     #[ORM\Column]
+    #[Assert\NotNull(message: 'Number of people is required')]
+    #[Assert\Positive(message: 'Number of people must be positive')]
     private ?int $numPeople = null;
 
     #[ORM\Column]
+    #[Assert\NotNull(message: 'Created at is required')]
+    #[Assert\Type(\DateTime::class)]
     private ?\DateTime $createdAt = null;
 
     public function getId(): ?int

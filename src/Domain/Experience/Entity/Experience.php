@@ -9,9 +9,14 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use App\Domain\User\Entity\User;
+use ApiPlatform\Metadata\ApiProperty;
+use App\Domain\Experience\Repository\ExperienceRepository;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ExperienceRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    routePrefix: '/v1'
+)]
 class Experience
 {
     #[ORM\Id]
@@ -34,7 +39,8 @@ class Experience
     #[ORM\Column(length: 255)]
     private ?string $type = null;
 
-    #[ORM\ManyToOne(inversedBy: 'experiences')]
+    #[ApiProperty(writableLink: true)]
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'experiences')]
     private ?User $host = null;
 
     /**

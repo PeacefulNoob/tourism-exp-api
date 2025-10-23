@@ -7,23 +7,31 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 
-#[Route('/api/admin', name: 'api_admin_')]
+#[Route('/api/v1/admin', name: 'api_admin_')]
 class UserController extends AbstractController
 {
+    public function __construct(private CacheInterface $cache) {}
+
     #[Route('/users', name: 'users_list', methods: ['GET'])]
     public function listUsers(EntityManagerInterface $entityManager): JsonResponse
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
-        $users = $entityManager->getRepository(User::class)->findAll();
+        $data = $this->cache->get('admin_users_list', function (ItemInterface $item) use ($entityManager) {
+            $item->expiresAfter(300);
 
-        $data = array_map(fn(User $user) => [
-            'id' => $user->getId(),
-            'email' => $user->getEmail(),
-            'roles' => $user->getRoles(),
-            'lastLogin' => $user->getLastLogin()?->format('Y-m-d H:i:s'),
-        ], $users);
+            $users = $entityManager->getRepository(User::class)->findAll();
+
+            return array_map(fn(User $user) => [
+                'id' => $user->getId(),
+                'email' => $user->getEmail(),
+                'roles' => $user->getRoles(),
+                'lastLogin' => $user->getLastLogin()?->format('Y-m-d H:i:s'),
+            ], $users);
+        });
 
         return $this->json([
             'count' => count($data),

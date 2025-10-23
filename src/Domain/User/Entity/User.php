@@ -1,6 +1,7 @@
 <?php
 namespace App\Domain\User\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
 use App\Domain\Booking\Entity\Booking;
 use App\Domain\Experience\Entity\Experience;
 use App\Domain\User\Repository\UserRepository;
@@ -13,6 +14,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+#[ApiResource(
+    routePrefix: '/v1'
+)]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]

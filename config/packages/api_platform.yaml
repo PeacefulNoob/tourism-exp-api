@@ -1,6 +1,15 @@
 api_platform:
     title: Hello API Platform
     version: 1.0.0
+    http_cache:
+        invalidation:
+            enabled: true
+        public: true
+    swagger:
+        api_keys:
+            access_token:
+                name: Authorization
+                type: header
     mapping:
         paths:
             - '%kernel.project_dir%/src/Domain/User/Entity'

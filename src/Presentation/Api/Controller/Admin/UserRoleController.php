@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 
-#[Route('/api/admin', name: 'api_admin_')]
+#[Route('/api/v1/admin', name: 'api_admin_')]
 class UserRoleController extends AbstractController
 {
     #[Route('/change-role/{id}', name: 'change_user_role', methods: ['POST'])]
