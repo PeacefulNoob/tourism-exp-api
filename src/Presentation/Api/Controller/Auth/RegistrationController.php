@@ -12,7 +12,7 @@ use App\Domain\User\Entity\User;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
   
-#[Route('/api', name: 'api_')]
+#[Route('/api/v1', name: 'api_')]
 class RegistrationController extends AbstractController
 {
     #[Route('/register', name: 'register', methods: 'post')]

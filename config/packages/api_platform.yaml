@@ -1,5 +1,6 @@
 api_platform:
-    title: Hello API Platform
+    title: 'Kotor Tourism Insights API'
+    description: 'Tracks tourist engagement, experiences, and analytics in Kotor, Montenegro.'
     version: 1.0.0
     http_cache:
         invalidation:

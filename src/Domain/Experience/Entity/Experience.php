@@ -2,21 +2,45 @@
 
 namespace App\Domain\Experience\Entity;
 
-use ApiPlatform\Metadata\ApiResource;
 use App\Domain\Booking\Entity\Booking;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use App\Domain\User\Entity\User;
-use ApiPlatform\Metadata\ApiProperty;
 use App\Domain\Experience\Repository\ExperienceRepository;
 use Symfony\Component\Validator\Constraints as Assert;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\ApiProperty;
+use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Doctrine\Orm\Filter\RangeFilter;
+use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Put;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
+use App\Infrastructure\DataPersister\State\ExperienceHostProcessor;
 
 #[ORM\Entity(repositoryClass: ExperienceRepository::class)]
+
 #[ApiResource(
-    routePrefix: '/v1'
+    routePrefix: '/v1',
+    // security: "is_granted('EDIT', object)",
+    operations: [
+        new GetCollection(),                    
+        new Get(), 
+        new Post(processor: ExperienceHostProcessor::class), 
+        new Put(security: "is_granted('EDIT', object)"),
+        new Delete(security: "is_granted('EDIT', object)") 
+    ]
 )]
+
+#[ApiFilter(SearchFilter::class, properties: ['title' => 'partial', 'type' => 'exact'])]
+#[ApiFilter(RangeFilter::class, properties: ['price', 'duration'])]
+#[ApiFilter(OrderFilter::class, properties: ['price', 'duration', 'title'])]
+
 class Experience
 {
     #[ORM\Id]
@@ -24,6 +48,7 @@ class Experience
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Groups(['experience:read', 'experience:write'])]
     #[ORM\Column(length: 255)]
     private ?string $title = null;
 
@@ -39,9 +64,49 @@ class Experience
     #[ORM\Column(length: 255)]
     private ?string $type = null;
 
-    #[ApiProperty(writableLink: true)]
+    #[ApiProperty(readable: true)]
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'experiences')]
-    private ?User $host = null;
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $host;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(
+        max: 255,
+        maxMessage: 'Location cannot be longer than {{ limit }} characters.'
+    )]
+    private ?string $location = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Assert\Positive(
+        message: 'Max participants must be a positive number.'
+    )]
+    #[Assert\LessThanOrEqual(
+        value: 100,
+        message: 'Max participants cannot exceed {{ compared_value }}.'
+    )]
+    private ?int $maxParticipants = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Assert\Type(
+        type: 'bool',
+        message: 'Published must be true or false.'
+    )]
+    private ?bool $published = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Assert\Range(
+        notInRangeMessage: 'Rating must be between {{ min }} and {{ max }}.',
+        min: 0,
+        max: 5
+    )]
+    private ?float $rating = null;
+
+    #[ORM\Column(type: 'json', nullable: true)]
+    #[Assert\Type(
+        type: 'array',
+        message: 'Tags must be an array of strings.'
+    )]
+    private ?array $tags = null;
 
     /**
      * @var Collection<int, Booking>
@@ -152,11 +217,71 @@ class Experience
     public function removeBooking(Booking $booking): static
     {
         if ($this->bookings->removeElement($booking)) {
-            // set the owning side to null (unless already changed)
             if ($booking->getExperience() === $this) {
                 $booking->setExperience(null);
             }
         }
+
+        return $this;
+    }
+    
+
+    public function getLocation(): ?string
+    {
+        return $this->location;
+    }
+
+    public function setLocation(string $location): static
+    {
+        $this->location = $location;
+
+        return $this;
+    }
+
+    public function getMaxParticipants(): ?int
+    {
+        return $this->maxParticipants;
+    }
+
+    public function setMaxParticipants(?int $maxParticipants): static
+    {
+        $this->maxParticipants = $maxParticipants;
+
+        return $this;
+    }
+
+    public function isPublished(): ?bool
+    {
+        return $this->published;
+    }
+
+    public function setPublished(?bool $published): static
+    {
+        $this->published = $published;
+
+        return $this;
+    }
+
+    public function getRating(): ?float
+    {
+        return $this->rating;
+    }
+
+    public function setRating(?float $rating): static
+    {
+        $this->rating = $rating;
+
+        return $this;
+    }
+
+    public function getTags(): ?array
+    {
+        return $this->tags;
+    }
+
+    public function setTags(?array $tags): static
+    {
+        $this->tags = $tags;
 
         return $this;
     }

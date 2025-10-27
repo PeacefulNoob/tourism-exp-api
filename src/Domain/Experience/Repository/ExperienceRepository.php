@@ -16,28 +16,28 @@ class ExperienceRepository extends ServiceEntityRepository
         parent::__construct($registry, Experience::class);
     }
 
-    //    /**
-    //     * @return Experience[] Returns an array of Experience objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('e')
-    //            ->andWhere('e.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('e.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    public function findMostBooked(int $limit = 1): array
+    {
+        return $this->createQueryBuilder('e')
+            ->select('e.id, COUNT(b.id) as bookings')
+            ->join('e.bookings', 'b')
+            ->groupBy('e.id')
+            ->orderBy('bookings', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult();
+    }
 
-    //    public function findOneBySomeField($value): ?Experience
-    //    {
-    //        return $this->createQueryBuilder('e')
-    //            ->andWhere('e.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    public function findTopHosts(int $limit = 5): array
+    {
+        return $this->createQueryBuilder('e')
+            ->select('h.id AS hostId, h.email, COUNT(b.id) AS bookings')
+            ->join('e.host', 'h')
+            ->join('e.bookings', 'b')
+            ->groupBy('h.id')
+            ->orderBy('bookings', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult();
+    }
 }

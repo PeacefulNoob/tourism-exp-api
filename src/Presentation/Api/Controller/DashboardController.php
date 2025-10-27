@@ -18,10 +18,18 @@ class DashboardController extends AbstractController
     #[Route('/dashboard', name: 'app_dashboard')]
     public function index(): JsonResponse
     {
-        $this->logger->info('User accessed dashboard');
+        $user = $this->getUser();
+        $this->logger->info('User accessed dashboard', [
+            'user' => $user ? $user->getEmail() : 'anonymous',
+        ]);
 
         return $this->json([
-            'message' => 'Welcome to your new controller!',
+            'message' => 'Welcome to your dashboard!',
+            'user' => $user ? [
+                'id' => $user->getId(),
+                'email' => $user->getEmail(),
+                'username' => $user->getUsername(),
+            ] : null,
             'path' => 'src/Controller/DashboardController.php',
         ]);
     }

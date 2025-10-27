@@ -8,10 +8,25 @@ use Doctrine\ORM\Mapping as ORM;
 use App\Domain\User\Entity\User;
 use App\Domain\Experience\Entity\Experience;
 use Symfony\Component\Validator\Constraints as Assert;
+use App\Infrastructure\DataPersister\State\BookingCreatorProcessor;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Put;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
+use App\Domain\Booking\Validator as BookingAssert;
 
+#[BookingAssert\BookingNumberOfPeople]
 #[ORM\Entity(repositoryClass: BookingRepository::class)]
 #[ApiResource(
-    routePrefix: '/v1'
+    routePrefix: '/v1',
+    operations: [
+        new GetCollection(),                    
+        new Get(), 
+        new Post(processor: BookingCreatorProcessor::class), 
+        new Put(security: "is_granted('EDIT', object)"),
+        new Delete(security: "is_granted('EDIT', object)") 
+    ]
 )]
 class Booking
 {
@@ -20,9 +35,10 @@ class Booking
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(inversedBy: 'bookings')]
-    #[Assert\NotNull(message: 'User is required')]
-    private ?User $user = null;
+    #[ApiProperty(readable: true)]
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'bookings')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $user;
 
     #[ORM\ManyToOne(inversedBy: 'bookings')]
     #[Assert\NotNull(message: 'Experience is required')]

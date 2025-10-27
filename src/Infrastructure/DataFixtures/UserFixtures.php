@@ -8,6 +8,9 @@ use App\Domain\User\Entity\User;
 
 class UserFixtures extends Fixture
 {
+    public const HOST_REFERENCE_PREFIX = 'host-';
+    public const USER_REFERENCE_PREFIX = 'user-';
+
     public function load(ObjectManager $manager): void
     {
         $user = new User();
@@ -27,6 +30,26 @@ class UserFixtures extends Fixture
         $user2->setFirstName('User');
         $user2->setLastName('User');
         $manager->persist($user2);
+
+        for ($i = 1; $i <= 5; $i++) {
+            $host = new User();
+            $host->setEmail("free_user{$i}@email.com");
+            $host->setUsername("free_user{$i}");
+            $host->setRoles(['ROLE_USER']);
+            $host->setPassword(password_hash('1234', PASSWORD_BCRYPT));
+            $manager->persist($host);
+            $this->addReference(self::USER_REFERENCE_PREFIX . $i, $host);
+        }
+        
+        for ($i = 1; $i <= 5; $i++) {
+            $host = new User();
+            $host->setEmail("host{$i}@email.com");
+            $host->setUsername("host{$i}");
+            $host->setRoles(['ROLE_USER']);
+            $host->setPassword(password_hash('1234', PASSWORD_BCRYPT));
+            $manager->persist($host);
+            $this->addReference(self::HOST_REFERENCE_PREFIX . $i, $host);
+        }
 
         $manager->flush();
     }
